@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CORS 테스트 프론트엔드 (정상 버전)</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; background-color: #f0f8ff; }
+    h1 { color: #2e7d32; }
+    button { font-size: 1.2rem; padding: 0.5rem 1rem; margin-right: 1rem; cursor: pointer; }
+    #result { margin-top: 2rem; white-space: pre-wrap; background: #e8f5e9; padding: 1rem; border-radius: 8px; border: 2px solid #4caf50; }
+    #error { color: red; margin-top: 1rem; background: #ffebee; padding: 1rem; border-radius: 8px; }
+    .info { background: #fff3e0; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #ff9800; }
+  </style>
+</head>
+<body>
+  <h1>CORS 테스트 프론트엔드 (정상 버전)</h1>
+  <div class="info">
+    <strong>✅ 이 버전은 서버에서 CORS를 허용하여 정상적으로 동작합니다.</strong>
+    <br>두 버튼 모두 성공적으로 응답을 받을 수 있습니다.
+  </div>
+  
+  <button id="simpleBtn">단순 요청</strong>(fetch: text/plain)</button>
+  <button id="complexBtn">JSON 요청(fetch: application/json)</button>
+  <div id="result"></div>
+  <div id="error"></div>
+
+  <script>
+    // 단순 요청: Content-Type: text/plain (preflight 없이 바로 POST)
+    document.getElementById('simpleBtn').addEventListener('click', async () => {
+      document.getElementById('result').textContent = '';
+      document.getElementById('error').textContent = '';
+      try {
+        const res = await fetch('http://localhost:3000/api/test-simple', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain'
+          },
+          body: '단순 요청 테스트: ' + new Date().toISOString()
+        });
+        const data = await res.json();
+        document.getElementById('result').textContent =
+          '[단순 요청 성공] 서버 응답:\n' + JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById('error').textContent =
+          '[단순 요청] 에러 발생: ' + (err.message || err);
+      }
+    });
+
+    // JSON 요청: Content-Type: application/json (preflight 발생)
+    document.getElementById('complexBtn').addEventListener('click', async () => {
+      document.getElementById('result').textContent = '';
+      document.getElementById('error').textContent = '';
+      try {
+        const res = await fetch('http://localhost:3000/api/test', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ message: 'CORS 테스트 (정상)', time: new Date().toISOString() })
+        });
+        const data = await res.json();
+        document.getElementById('result').textContent =
+          '[JSON 요청 성공] 서버 응답:\n' + JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById('error').textContent =
+          '[JSON 요청] 에러 발생: ' + (err.message || err);
+      }
+    });
+  </script>
+</body>
+</html>
